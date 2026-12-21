@@ -31,6 +31,27 @@ TapCraft works on macOS, Windows, and Linux but each platform has different capa
 
 ## Windows
 
+### Notification-area app and live overlay
+
+Run `TapCraft.exe` from [GitHub Releases](https://github.com/mohitagw15856/Tapcraft/releases) when a Windows build is available. The live overlay opens automatically, and TapCraft stays in the notification area. Check the **^** menu beside the clock if the icon is in the overflow area.
+
+- Right-click the TapCraft icon and choose **Settings** to open the full configurator. Closing Settings returns TapCraft to the notification area.
+- Drag the overlay header to move it or drag its upper-left handle to resize it. The display below the header lets clicks pass through to other apps.
+- Select **Hide** on the overlay to dismiss it. The tray menu's **Show / hide overlay** item brings it back.
+- Enable **Show keys** in **Settings → Live Trackpad** to display individual keys and shortcuts while the overlay is open. Key labels clear shortly after release. This option starts off for new users.
+- Choose **Exit** in the tray menu to quit.
+
+The live view shows individual contacts on Windows Precision Touchpads. The existing zone actions still use clicks across the screen and the hotkeys below.
+
+To run the tray app from a checkout, use PowerShell:
+
+```powershell
+python -m pip install -r requirements-windows-tray.txt
+python tapcraft_tray.py
+```
+
+### Command-line setup
+
 **Setup:**
 
     git clone https://github.com/mohitagw15856/Tapcraft.git
