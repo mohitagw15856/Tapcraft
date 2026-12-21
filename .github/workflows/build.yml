@@ -32,9 +32,30 @@ jobs:
           python -m pip install --upgrade pip
           pip install pyinstaller pyyaml pynput
 
-      - name: Build with PyInstaller
+      - name: Install Windows tray dependencies
+        if: runner.os == 'Windows'
+        run: python -m pip install -r requirements-windows-tray.txt
+
+      - name: Build Windows tray executable
+        if: runner.os == 'Windows'
+        shell: pwsh
         run: |
-          pyinstaller --onefile --windowed --name TapCraft --add-data "config.yaml:." --add-data "sounds:sounds" --add-data "tapcraft:tapcraft" --add-data "plugins:plugins" --add-data "examples:examples" tapcraft_gui.py
+          python -c "from tapcraft_tray import tray_image; tray_image().save('TapCraft.ico')"
+          python -m PyInstaller --onefile --windowed --noupx --name TapCraft --icon TapCraft.ico `
+            --add-data "TapCraft.ico:." --add-data "config.yaml:." --add-data "tapcraft.py:." --add-data "LICENSE:." `
+            --hidden-import pystray._win32 --hidden-import pynput.keyboard._win32 `
+            --hidden-import pynput.mouse._win32 --hidden-import tapcraft.config `
+            --hidden-import tapcraft.utils --hidden-import tapcraft.slap `
+            --hidden-import tapcraft.platforms.windows tapcraft_tray.py
+
+      - name: Build macOS configurator executable
+        if: runner.os == 'macOS'
+        run: |
+          python -m PyInstaller --onefile --windowed --name TapCraft \
+            --add-data "config.yaml:." --add-data "sounds:sounds" --add-data "tapcraft:tapcraft" \
+            --add-data "plugins:plugins" --add-data "examples:examples" --add-data "tapcraft.py:." \
+            --hidden-import tapcraft.core --hidden-import tapcraft.slap --hidden-import tapcraft.utils \
+            --hidden-import tapcraft.platforms.macos tapcraft_gui.py
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

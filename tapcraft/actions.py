@@ -1,9 +1,11 @@
 """Built-in action handlers for TapCraft."""
 
 import os
-import sys
 import subprocess
+import sys
 import threading
+
+from tapcraft.runtime import script_command
 
 
 def execute_action(action: dict, context: dict):
@@ -276,7 +278,7 @@ def action_script(value: str, context: dict):
 
     try:
         subprocess.run(
-            [sys.executable, path],
+            script_command(path),
             env={**os.environ, "TAPCRAFT_CONTEXT": str(context)},
             capture_output=True,
             text=True,

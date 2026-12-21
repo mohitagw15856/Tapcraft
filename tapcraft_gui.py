@@ -7,17 +7,20 @@ Run with:
 No extra dependencies — uses tkinter which comes with Python.
 """
 
-import os
-import sys
-import struct
-import wave
 import math
+import os
 import shutil
-import tkinter as tk
-from tkinter import ttk, messagebox, filedialog
-import yaml
+import struct
 import subprocess
+import sys
 import threading
+import tkinter as tk
+import wave
+from tkinter import filedialog, messagebox, ttk
+
+import yaml
+
+from tapcraft.runtime import run_requested_script, script_command
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -164,7 +167,11 @@ class TapCraftGUI:
         self.config_path = get_config_path()
         self.config = load_config(self.config_path)
         self.tapcraft_process = None
-        self.sounds_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sounds")
+        resource_dir = os.path.dirname(os.path.abspath(__file__))
+        if sys.platform == "win32" and getattr(sys, "frozen", False):
+            resource_dir = os.getcwd()
+        self.sounds_dir = os.path.join(resource_dir, "sounds")
+        self.live_trackpad = None
 
         # Ensure config sections exist
         if "mappings" not in self.config:
@@ -214,22 +221,28 @@ class TapCraftGUI:
         self.notebook = ttk.Notebook(self.root)
         self.notebook.pack(fill="both", expand=True, padx=20, pady=(0, 10))
 
-        # Tab 1: Zone Grid
+        # Zone Grid
         self.grid_tab = tk.Frame(self.notebook, bg=BG)
         self.notebook.add(self.grid_tab, text="  Trackpad Zones  ")
         self._build_grid_tab()
 
-        # Tab 2: Slap Config
+        if sys.platform == "win32":
+            from tapcraft.trackpad_view import LiveTrackpad
+
+            self.live_trackpad = LiveTrackpad(self.notebook)
+            self.notebook.add(self.live_trackpad, text="  Live Trackpad  ")
+
+        # Slap Config
         self.slap_tab = tk.Frame(self.notebook, bg=BG)
         self.notebook.add(self.slap_tab, text="  Slap Detection  ")
         self._build_slap_tab()
 
-        # Tab 3: Sounds
+        # Sounds
         self.sounds_tab = tk.Frame(self.notebook, bg=BG)
         self.notebook.add(self.sounds_tab, text="  Sounds  ")
         self._build_sounds_tab()
 
-        # Tab 4: Settings
+        # Settings
         self.settings_tab = tk.Frame(self.notebook, bg=BG)
         self.notebook.add(self.settings_tab, text="  Settings  ")
         self._build_settings_tab()
@@ -762,7 +775,7 @@ class TapCraftGUI:
         else:
             self._save()
             script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tapcraft.py")
-            cmd = [sys.executable, script, "--log"]
+            cmd = script_command(script, "--log")
             try:
                 self.tapcraft_process = subprocess.Popen(
                     cmd,
@@ -775,14 +788,25 @@ class TapCraftGUI:
                 messagebox.showerror("Error", f"Failed to start TapCraft:\n{e}")
 
     def on_close(self):
+        if self.live_trackpad is not None:
+            self.live_trackpad.stop()
         if self.tapcraft_process and self.tapcraft_process.poll() is None:
             self.tapcraft_process.terminate()
         self.root.destroy()
 
 
 def main():
+    if run_requested_script():
+        return
     root = tk.Tk()
     app = TapCraftGUI(root)
+    if app.live_trackpad is not None:
+        overlay = "--trackpad-overlay" in sys.argv
+        if overlay or "--live-trackpad" in sys.argv:
+            app.notebook.select(app.live_trackpad)
+        if overlay:
+            app.live_trackpad.show_keys.set("--overlay-keys" in sys.argv)
+            root.after_idle(app.live_trackpad.toggle_overlay)
     root.protocol("WM_DELETE_WINDOW", app.on_close)
     root.mainloop()
 

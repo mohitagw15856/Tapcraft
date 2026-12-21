@@ -250,7 +250,7 @@ Then use it in config:
 
 **macOS (Best Experience)** — Full multi-touch trackpad support via Quartz Event Taps. Your physical trackpad is divided into a 3x3 zone grid. Requires Accessibility permissions. Accelerometer slap detection on Apple Silicon M2+.
 
-**Windows** — Your screen is divided into a 3x3 grid matching trackpad zones. Click/tap in different screen areas to trigger zone actions. Also supports Ctrl+Alt+Numpad 1-9 hotkeys for direct zone triggers. Right-click = two-finger, middle-click = three-finger. Microphone-based slap detection. Note: true raw trackpad position detection on Windows requires the Precision Touchpad C API — contributions welcome!
+**Windows** — The [notification-area app and live overlay](PLATFORM_GUIDE.md#windows) show individual finger paths from Windows Precision Touchpads, with optional key and shortcut display. Zone actions use a 3x3 screen grid and Ctrl+Alt+Numpad 1-9 hotkeys. Right-click counts as a two-finger tap and middle-click as a three-finger tap. Slap detection uses the microphone.
 
 **Linux** — Uses /dev/input/ evdev interface for trackpad events. Requires user to be in the input group (`sudo usermod -aG input $USER` then log out/in). Microphone-based slap detection.
 
@@ -299,7 +299,7 @@ For full setup instructions per platform, see [PLATFORM_GUIDE.md](PLATFORM_GUIDE
 
 We'd love your contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
-**Ideas for contributions:** new sound packs, action plugins (Spotify control, smart home, etc.), native Windows Precision Touchpad support, gesture visualizer overlay, integration with Alfred / Raycast / AutoHotkey.
+**Ideas for contributions:** new sound packs, action plugins (Spotify control, smart home, etc.), Precision Touchpad support for Windows zone actions, and integration with Alfred, Raycast, or AutoHotkey.
 
 ---
 
